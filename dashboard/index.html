@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenFPT bench</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>OpenFPT bench</h1>
+    <div class="chip" id="chipLink"><span class="dot"></span><span>Controller: not connected</span></div>
+    <div class="chip" id="chipClamp"><span class="dot"></span><span>Clamp: open</span></div>
+    <div class="chip" id="chipFile"><span class="dot"></span><span>No board loaded</span></div>
+    <button id="btnRun" disabled>Start test</button>
+  </header>
+
+  <h2 class="section-title">Set up the bench</h2>
+  <section class="setup">
+    <div class="card">
+      <h2>1. Connect the controller</h2>
+      <div class="toggle">
+        <button id="modeUsb" class="small on">ESP32-C6 over USB</button>
+        <button id="modeSim" class="small">Simulator</button>
+      </div>
+      <div id="usbFields">
+        <label for="baud">Baud rate</label>
+        <select id="baud"><option>115200</option><option>230400</option><option>460800</option><option>921600</option></select>
+      </div>
+      <div id="simFields" hidden>
+        <label for="faultMode">Faults to simulate</label>
+        <select id="faultMode">
+          <option value="demo">Demo: 1 broken track, 1 short, 1 wrong link</option>
+          <option value="random">Random faults on this board</option>
+          <option value="none">None (good board)</option>
+        </select>
+      </div>
+      <label>Status</label>
+      <div class="well status-box" id="linkStatus">Not connected</div>
+      <div class="btn-row">
+        <button id="btnConnect">Connect</button>
+        <button id="btnDisconnect" class="ghost" hidden>Disconnect</button>
+      </div>
+      <p class="note" id="serialNote"></p>
+    </div>
+
+    <div class="card">
+      <h2>2. Import the PCB</h2>
+      <div class="well drop" id="drop">
+        <strong>Drop a .kicad_pcb file here</strong>
+        <span>or the Gerber Edge_Cuts file with its IPC-D-356 netlist.<br />Board size, pads and nets are read from the file.</span>
+      </div>
+      <input type="file" id="fileInput" multiple accept=".kicad_pcb,.gbr,.gm1,.gko,.ipc,.d356,.356" hidden />
+      <div class="btn-row">
+        <button id="btnChoose">Choose files</button>
+        <button id="btnSample" class="linkish">Load sample board</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Board and clamp</h2>
+      <ul class="facts" id="facts">
+        <li><span>Board size</span><span>—</span></li>
+        <li><span>Diagonal (clamp travel 30–114 mm)</span><span>—</span></li>
+        <li><span>Pads / nets</span><span>—</span></li>
+        <li><span>Tests planned</span><span>—</span></li>
+      </ul>
+      <div class="row2">
+        <div><label for="clampX">Clamp centre X (mm)</label><input id="clampX" type="number" step="0.1" value="0" /></div>
+        <div><label for="clampY">Clamp centre Y (mm)</label><input id="clampY" type="number" step="0.1" value="171" /></div>
+      </div>
+      <div class="row2">
+        <div><label for="threshold">Closed above (V)</label><input id="threshold" type="number" step="0.05" value="1.65" /></div>
+        <div><label for="minTip">Min tip spacing (mm)</label><input id="minTip" type="number" step="0.1" value="2" /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bench">
+    <div class="card board-card">
+      <h2>Board and test points</h2>
+      <div id="boardWrap"><div class="empty-board">Import a board to see its outline, pads and test pairs.</div></div>
+      <div class="legend">
+        <span><svg viewBox="0 0 34 8"><line x1="2" y1="4" x2="32" y2="4" stroke="var(--green)" stroke-width="4" stroke-linecap="round"/></svg>Closed, correct</span>
+        <span><svg viewBox="0 0 34 8"><line x1="2" y1="4" x2="32" y2="4" stroke="var(--grey)" stroke-width="4" stroke-dasharray="3 2"/></svg>Open, correct</span>
+        <span><svg viewBox="0 0 34 8"><line x1="2" y1="4" x2="32" y2="4" stroke="var(--red)" stroke-width="4" stroke-dasharray="8 4"/></svg>Broken track</span>
+        <span><svg viewBox="0 0 34 8"><line x1="2" y1="4" x2="32" y2="4" stroke="var(--orange)" stroke-width="4" stroke-linecap="round"/></svg>Short</span>
+        <span><svg viewBox="0 0 34 8"><line x1="2" y1="4" x2="32" y2="4" stroke="var(--purple)" stroke-width="4" stroke-dasharray="6 2 2 2"/></svg>Wrong link</span>
+        <span><svg viewBox="0 0 34 8"><line x1="2" y1="4" x2="32" y2="4" stroke="var(--blue)" stroke-width="4" stroke-dasharray="3 2"/></svg>Testing now</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="btn-row" style="justify-content: space-between; margin-bottom: 16px">
+        <h2 style="margin: 0">Results</h2>
+        <div class="btn-row">
+          <button class="small ghost" id="btnCsv" disabled>CSV</button>
+          <button class="small ghost" id="btnJson" disabled>JSON report</button>
+        </div>
+      </div>
+      <div class="results" id="results"><p class="sub">The test list appears here once a board is imported.</p></div>
+    </div>
+  </section>
+
+  <section class="bottom">
+    <div class="card">
+      <h2 id="progressTitle">Progress: 0 of 0 tested</h2>
+      <div class="well progress"><div id="progressBar"></div></div>
+    </div>
+    <div class="card">
+      <h2>Probe positions</h2>
+      <p class="big" id="probeText">Probes parked</p>
+      <p class="sub" id="clampText">Clamp: open</p>
+    </div>
+    <div class="card">
+      <h2 id="faultTitle">Faults found: 0</h2>
+      <p class="big" id="faultText">No test run yet</p>
+      <p class="sub" id="faultSub"></p>
+    </div>
+  </section>
+
+  <details class="card log-card">
+    <summary>Controller messages (USB JSON lines)</summary>
+    <div class="well" id="log"></div>
+  </details>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/board.js"></script>
+  <script src="js/testplan.js"></script>
+  <script src="js/controller.js"></script>
+  <script src="js/view.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

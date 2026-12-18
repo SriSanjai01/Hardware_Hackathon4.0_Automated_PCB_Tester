@@ -1,0 +1,69 @@
+# Auto-Clamp Dual Flying-Probe PCB Tester
+
+A low-cost flying-probe tester for bare PCBs, based on OpenFPT and built around an ESP32-C6. It has two 5-bar servo arms, two probe-lift servos, an automatic two-jaw board clamp and a laser-cut 3 mm acrylic frame. Test planning is driven by the board's KiCad files.
+
+This repository currently holds the **bench dashboard**. Firmware and mechanical files will be added later.
+
+## Dashboard
+
+The dashboard is a plain HTML/JS page in [`dashboard/`](dashboard), with no build step and no external dependencies.
+
+```
+python dashboard/serve.py
+```
+
+This opens http://127.0.0.1:8080. Use Chrome or Edge, because the USB link uses the Web Serial API, which only runs on `localhost` or https.
+
+### How a test runs
+
+1. **Connect the controller.** Plug the ESP32-C6 in by USB and pick its port. You can also choose **Simulator** to try the full flow without hardware.
+2. **Import the PCB.** Drop a `.kicad_pcb` file. As an alternative, drop the Gerber `Edge_Cuts` file together with the IPC-D-356 netlist (KiCad: *File → Fabrication Outputs → IPC-D-356*). The dashboard reads:
+   - the board outline, and from it the board size and the diagonal clamp travel check (30–114 mm)
+   - every pad with its net and position. `TPx` test points are used when the board has them, otherwise component pads are used.
+3. **Test plan.**
+   - *Continuity*: pads on the same net, chained nearest-first, expected closed.
+   - *Isolation*: each net against its nearest neighbouring net, expected open.
+   - Pairs closer than the minimum tip spacing are skipped so the probe holders don't collide.
+4. **Start test.**
+   1. The clamp closes and the dashboard waits for `clamp_status: firm`.
+   2. For each pair, the board coordinates are converted to machine coordinates (the board centre sits on the clamp centre, and y is flipped) and sent as `run_test`.
+   3. The firmware solves the IK, lowers the probes, drives probe A and reads probe B on the ADC.
+   4. A reading above the threshold (default 1.65 V) counts as connected.
+   5. When an expected connection reads open, the dashboard probes pad A against the nearest pads of other nets. If one of them reads connected, the result is a **wrong link** (with the net named), not a broken track.
+5. **Live view and report.** The board drawing shows the probes moving, the clamp jaws and each pair coloured by result (closed, open, broken track, short, wrong link, testing now). You can export the results as CSV or JSON.
+
+### USB protocol (newline-delimited JSON, 115200 baud)
+
+| Direction | Message |
+|---|---|
+| Host → ESP32 | `{"msg_type":"hello"}` |
+| ESP32 → Host | `{"msg_type":"hello","fw":"…","board":"ESP32-C6"}` |
+| Host → ESP32 | `{"msg_type":"clamp","action":"close"}` / `"open"` |
+| ESP32 → Host | `{"msg_type":"clamp_status","state":"closing"\|"firm"\|"not_firm"\|"opening"\|"open"}` |
+| Host → ESP32 | `{"msg_type":"run_test","job_id":101,"test_type":"digital_high_adc_read","arms":[{"arm_id":0,"x":5.1,"y":171.0},{"arm_id":1,"x":-15.5,"y":171.0}],"test_params":{"tx_arm_id":0,"rx_arm_id":1}}` |
+| ESP32 → Host | `{"msg_type":"probe_status","job_id":101,"state":"moving"\|"lowered"\|"raised"}` (optional) |
+| ESP32 → Host | `{"msg_type":"test_result","job_id":101,"status":"done","result":{"adc_raw":2784,"adc_voltage":2.24}}` |
+| Host → ESP32 | `{"msg_type":"stop"}`, which should raise the probes and stop motion |
+
+Lines from the firmware that are not JSON, such as debug prints, are shown in the message log and otherwise ignored.
+
+### Files
+
+```
+dashboard/
+  index.html            page layout
+  css/style.css         styling
+  js/board.js           KiCad .kicad_pcb, Gerber Edge_Cuts and IPC-D-356 parsers
+  js/testplan.js        continuity/isolation pair generation, board → machine coordinates
+  js/controller.js      Web Serial link to the ESP32-C6, plus the simulator
+  js/view.js            SVG board drawing (pads, pairs, probes, clamp)
+  js/app.js             setup, test run state machine, results, export
+  samples/bridge_board.kicad_pcb   52.1 × 30.1 mm demo board with TP1–TP16
+  serve.py              local server
+```
+
+### Settings
+
+- **Clamp centre X/Y**: where the clamp centres the board, in the arms' coordinate frame. Measure it on the built frame.
+- **Closed above (V)**: the ADC threshold. Set it from readings on known-good and deliberately faulty test coupons.
+- **Min tip spacing**: pairs whose pads are closer than this are skipped.
