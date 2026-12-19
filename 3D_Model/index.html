@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flying-probe tester in 3D</title>
+<meta name="claude:search" content="Interactive 3D model of a dual flying-probe PCB tester with a self-centring clamp. Turn and zoom the machine, move both probe arms, lower the probes, change the board size, pull the parts apart and click a part to see its name. Teal and orange CAD model on a plain ground, with controls beside it.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f3ef,#1b1d20);--panel:light-dark(#ffffff,#26292d);--ink:light-dark(#14211f,#eef1ee);--soft:light-dark(#50605d,#aab5b2);--line:light-dark(#cfd6d2,#43494d);--teal:light-dark(#0f6b72,#63c3c8);--orange:#f29d35}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk","Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+main{position:relative;overflow:hidden}
+#view{position:absolute;inset:0;outline-offset:-4px}
+#view canvas{display:block;touch-action:none}
+header{position:absolute;left:24px;top:20px;right:24px;pointer-events:none}
+h1{font-size:clamp(24px,3vw,38px);line-height:1.05;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+header p{margin:0;color:var(--soft);max-width:34ch}
+#part{position:absolute;left:24px;bottom:78px;max-width:min(380px,calc(100% - 48px));background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+#part b{display:block}#part span{color:var(--soft);font-size:15px}
+.views{position:absolute;left:24px;bottom:20px;display:flex;gap:6px}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:20px;overflow-y:auto}
+section{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+section:last-of-type{border:0;margin:0}
+h2{font-size:17px;margin:0 0 8px}
+button{font:500 16px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--teal)}
+button:focus-visible,input:focus-visible,#view:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#10201f)}
+.main{background:var(--orange);border-color:var(--orange);color:#1d1404;font-weight:700;flex:1}
+.row{display:flex;gap:8px}
+#status{margin:10px 0 0;min-height:3em;color:var(--soft)}
+.arms{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.arms h3{font-size:15px;margin:0 0 6px;font-weight:500}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,44px));gap:4px;margin-bottom:8px}
+.pad button{padding:0}.pad :nth-child(1){grid-column:2}.pad :nth-child(2){grid-column:1}
+.arms .probe{width:100%;max-width:140px;padding-inline:6px}
+label.s{display:block;margin-bottom:10px}label.s span{display:flex;justify-content:space-between}
+input[type=range]{width:100%;height:32px;accent-color:var(--teal);margin:0}
+label.c{display:flex;align-items:center;gap:10px;min-height:40px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
+.note{font-size:14px;color:var(--soft);margin:0}
+kbd{font:500 14px inherit;font-family:inherit}
+@media(max-width:820px){
+ header p{font-size:15px}
+ html,body{height:auto}
+ body{display:block}
+ main{height:min(58vh,560px);height:min(58dvh,560px);position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line)}
+ aside{border:0;padding:16px}
+ header{left:16px;top:12px;right:16px}
+ .views{left:16px;bottom:12px}.views button{padding:6px 10px}
+ #part{left:auto;right:16px;bottom:12px;max-width:calc(100% - 330px);padding:6px 10px;font-size:15px}#part.hint{display:none}#part span{font-size:14px}
+ .arms .probe{max-width:none}
+}
+@media(max-width:560px){#part{right:16px;left:16px;bottom:64px;max-width:none}}
+</style>
+</head>
+<body>
+<main>
+ <div id="view" tabindex="0" role="img" aria-label="3D model of the tester. Drag to turn it, scroll or pinch to zoom."></div>
+ <header><h1>Dual flying-probe PCB tester</h1><p>Drag to turn, scroll to zoom, click a part for its name.</p></header>
+ <div id="part" aria-live="polite"><b>Loading the 3D model…</b></div>
+ <div class="views" role="group" aria-label="Camera view">
+  <button data-v="iso">3D</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="side">Side</button>
+ </div>
+</main>
+<aside>
+ <section>
+  <div class="row"><button class="main" id="run">Play the test</button><button id="home">Home</button></div>
+  <p id="status" aria-live="polite">Click any spot on the green board and the nearest probe goes there.</p>
+ </section>
+ <section>
+  <div class="arms" id="arms"></div>
+  <p class="note" style="margin-top:10px">Keys: left arm W A S D and Q, right arm arrow keys and O.</p>
+ </section>
+ <section>
+  <label class="s" for="size"><span>Board size <b id="sizeOut"></b></span><input type="range" id="size" min="32" max="43" step="0.5" value="35"></label>
+  <label class="s" for="explode"><span>Pull the parts apart <b id="explodeOut"></b></span><input type="range" id="explode" min="0" max="100" value="0"></label>
+ </section>
+ <section>
+  <h2>Show</h2>
+  <label class="c"><input type="checkbox" id="showCase" checked>Case walls</label>
+  <label class="c"><input type="checkbox" id="showMotors" checked>Servo motors</label>
+  <label class="c"><input type="checkbox" id="showDeck" checked>Work deck</label>
+ </section>
+ <p class="note">This is the team's own SOMA CAD model. The moves are calculated from its link and gear sizes. It is an animation: it does not measure anything or control the real machine. Team Voltforge4.</p>
+</aside>
+<script src="three.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
