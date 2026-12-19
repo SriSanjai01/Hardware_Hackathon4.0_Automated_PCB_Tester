@@ -2,7 +2,42 @@
 
 A low-cost flying-probe tester for bare PCBs, based on OpenFPT and built around an ESP32-C6. It has two 5-bar servo arms, two probe-lift servos, an automatic two-jaw board clamp and a laser-cut 3 mm acrylic frame. Test planning is driven by the board's KiCad files.
 
-This repository holds the **bench dashboard** and the **ESP32-C6 firmware**. Mechanical files will be added later.
+**Live dashboard:** https://srisanjai01.github.io/Hardware_Hackathon4.0_Flying_probe/dashboard/ (open in Chrome or Edge; choose **Simulator** to try it without hardware)
+
+![Full bench setup](Project_Photos/04_full_bench_setup.jpg)
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| [`PCB_Design/`](PCB_Design) | KiCad test boards used as the board under test: 35 × 35 mm with 3 pads, and 40 × 40 mm |
+| [`Firmware/`](Firmware) | ESP32-C6 Arduino sketches. [`pcb_tester`](Firmware/pcb_tester) is the one running on the prototype |
+| [`CAD_Design/`](CAD_Design) | Laser-cutting layout of the acrylic parts (DXF) |
+| [`FirmGen_Deliverables/`](FirmGen_Deliverables) | Exported FirmGen chat, including the prompts and iterations. Download the HTML file and open it in a browser |
+| [`Project_Photos/`](Project_Photos) | Prototype and progress photos |
+| [`dashboard/`](dashboard) | Web dashboard that reads the KiCad file and plans the tests |
+
+## Status
+
+| Part | State |
+|---|---|
+| Both arms moving to calculated positions | Working on the prototype |
+| Probes up and down | Working on the prototype |
+| Clamp closing from both sides, with a stop | Working on the prototype |
+| Reading board size, pads and nets from KiCad files | Working in the dashboard |
+| Electrical test of a real PCB | Not done yet: probe pins still to be fitted and calibrated. Test results so far are simulated |
+
+## Wiring of the prototype
+
+| ESP32-C6 pin | Connected to |
+|---|---|
+| GPIO1, GPIO3 | MG995 servos, left arm |
+| GPIO0, GPIO2 | MG995 servos, right arm |
+| GPIO18, GPIO19 | MG90S servos, probe up/down |
+| GPIO20, GPIO21 | Servos, left and right clamp |
+| GPIO6, GPIO7 | Probe tips: drive and read (not fitted yet) |
+
+The servos use a separate 5 V supply with its ground joined to the ESP32 ground.
 
 ## Dashboard
 
@@ -36,7 +71,7 @@ This opens http://127.0.0.1:8080. Use Chrome or Edge, because the USB link uses 
 
 The **Join Wi-Fi** card sets the board's `WIFI_SSID` and `WIFI_PASS` without editing code:
 
-- **Send to board over USB** stores them in the board's flash. The board joins at once, and again after every restart. This needs `flying_probe` 0.2 or later, or another sketch that uses [`wifi_setup.h`](firmware/flying_probe/wifi_setup.h).
+- **Send to board over USB** stores them in the board's flash. The board joins at once, and again after every restart. This needs `flying_probe` 0.2 or later, or another sketch that uses [`wifi_setup.h`](Firmware/flying_probe/wifi_setup.h).
 - **Update an Arduino sketch** replaces the `WIFI_SSID` and `WIFI_PASS` values in a sketch you pick. Upload it afterwards, and don't commit it: the password is in the file as plain text.
 
 Tests still run over USB. Wi-Fi is not used to control the machine yet.
@@ -64,7 +99,11 @@ Lines from the firmware that are not JSON, such as debug prints, are shown in th
 
 ## Firmware
 
-[`firmware/flying_probe/flying_probe.ino`](firmware/flying_probe/flying_probe.ino) is an Arduino sketch. In the Arduino IDE select **ESP32C6 Dev Module**, set **USB CDC On Boot: Enabled**, and install ArduinoJson 7. Only one program can hold the USB port, so close the Serial Monitor before connecting the dashboard.
+[`Firmware/pcb_tester`](Firmware/pcb_tester) runs on the prototype. It calculates the servo angles for both arms, refuses positions where the arms could collide, and controls the probes and clamp over USB or Wi-Fi. The Wi-Fi name and password are not in the code; they are sent from the dashboard and kept in the board's flash. The other sketches are the earlier dashboard firmware and servo bench tests.
+
+### `flying_probe`
+
+[`Firmware/flying_probe/flying_probe.ino`](Firmware/flying_probe/flying_probe.ino) is an Arduino sketch. In the Arduino IDE select **ESP32C6 Dev Module**, set **USB CDC On Boot: Enabled**, and install ArduinoJson 7. Only one program can hold the USB port, so close the Serial Monitor before connecting the dashboard.
 
 No servo pin is driven at power-up. `clamp` and `run_test` are refused until the pins, limits and geometry are stored and `calibrated` is set. The ESP32-C6 has 6 LEDC PWM channels, so the two clamp servos use the MCPWM unit.
 
