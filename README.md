@@ -20,6 +20,7 @@ A low-cost flying-probe tester for bare PCBs, based on OpenFPT and built around 
 | [`CAD_Design/`](CAD_Design) | Laser-cutting layout of the acrylic parts (DXF) |
 | [`FirmGen_Deliverables/`](FirmGen_Deliverables) | Exported FirmGen chat, including the prompts and iterations. Download the HTML file and open it in a browser |
 | [`Project_Photos/`](Project_Photos) | Prototype and progress photos |
+| [`Documentation/`](Documentation) | Project documentation (Word and PDF) |
 | [`Demo_Video/`](Demo_Video) | Project demo video (MP4) |
 | [`motion/`](motion) | Remote control page: each arm and probe separately, the clamp, and a test-point run |
 | [`dashboard/`](dashboard) | Web dashboard that reads the KiCad file and plans the tests |
