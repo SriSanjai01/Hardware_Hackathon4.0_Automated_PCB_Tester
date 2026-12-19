@@ -2,7 +2,7 @@
 
 A low-cost flying-probe tester for bare PCBs, based on OpenFPT and built around an ESP32-C6. It has two 5-bar servo arms, two probe-lift servos, an automatic two-jaw board clamp and a laser-cut 3 mm acrylic frame. Test planning is driven by the board's KiCad files.
 
-**Project page with every link:** https://srisanjai01.github.io/Hardware_Hackathon4.0_Automated_PCB_Tester/
+**Project page with everything in one place:** https://srisanjai01.github.io/Hardware_Hackathon4.0_Automated_PCB_Tester/
 
 **Interactive 3D model:** https://srisanjai01.github.io/Hardware_Hackathon4.0_Automated_PCB_Tester/3D_Model/ (turn it, move the arms, pull the parts apart)
 
