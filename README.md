@@ -6,7 +6,7 @@ A low-cost flying-probe tester for bare PCBs, based on OpenFPT and built around 
 
 **Motion control page:** https://srisanjai01.github.io/Hardware_Hackathon4.0_Automated_PCB_Tester/motion/ (laptop remote control: moves each arm and probe separately, over USB; needs the ESP32-C6 running `pcb_tester` plugged in, and Chrome or Edge on a computer)
 
-**Demo video:** [watch in the browser](https://srisanjai01.github.io/Hardware_Hackathon4.0_Automated_PCB_Tester/Demo_Video/demo_video.mp4) (1 min 28 s)
+**Demo video:** [watch in the browser](https://srisanjai01.github.io/Hardware_Hackathon4.0_Automated_PCB_Tester/Demo_Video/demo_video.mp4) (3 min 36 s)
 
 
 <img src="Project_Photos/04_prototype_with_test_board.jpg" alt="Prototype with a test board in the bed" width="360">
