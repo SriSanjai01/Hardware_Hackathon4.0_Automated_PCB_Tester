@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OpenFPT motion demo</title>
+<style>
+:root { --bg:#dde2f2; --card:#eceffa; --ink:#23283d; --muted:#6b7189; --accent:#5f63e0; --red:#cf3a50; --green:#1b8256; }
+* { box-sizing:border-box; }
+body { margin:0 auto; max-width:960px; padding:24px; background:var(--bg); color:var(--ink); font:16px "Segoe UI",system-ui,sans-serif; }
+h1 { margin:0; font-size:28px; } h2 { margin:0 0 14px; font-size:19px; }
+header { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:16px; }
+.card { background:var(--card); border-radius:22px; padding:22px; box-shadow:6px 6px 18px rgba(163,172,210,.5); }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:18px; }
+@media (max-width:700px) { .grid { grid-template-columns:1fr; } }
+button { font:600 17px "Segoe UI",system-ui,sans-serif; color:#fff; background:var(--accent); border:0; border-radius:14px; padding:14px 18px; cursor:pointer; touch-action:none; user-select:none; }
+button:hover { filter:brightness(1.08); } button:focus-visible { outline:3px solid #23283d; outline-offset:2px; }
+button:disabled { opacity:.4; cursor:default; }
+.plain { background:#fff; color:var(--accent); } .stop { background:var(--red); }
+.pad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.row { display:flex; gap:10px; flex-wrap:wrap; }
+#say { font-size:20px; font-weight:600; margin:0; min-height:28px; }
+.muted { color:var(--muted); font-size:14px; margin:12px 0 0; }
+summary { cursor:pointer; color:var(--muted); font-size:14px; margin-top:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>OpenFPT motion demo</h1>
+  <div class="row"><button id="connect">Connect</button><button id="stop" class="stop" disabled>Stop</button></div>
+</header>
+<div class="card"><p id="say" role="status">Click Connect and choose COM5</p>
+  <p class="muted">Every button moves the real machine. This page shows movement only, it does not test a PCB.</p></div>
+<div class="grid">
+  <section class="card"><h2>Arms</h2>
+    <div class="pad">
+      <span></span><button data-pose="forward">▲ Forward</button><span></span>
+      <button data-pose="left">◀ Left</button><button data-pose="park" class="plain">Centre</button><button data-pose="right">Right ▶</button>
+      <span></span><button data-pose="back">▼ Back</button><span></span>
+    </div></section>
+  <section class="card"><h2>Probes</h2>
+    <div class="row"><button data-lift="-1">▲ Hold for up</button><button data-lift="1">▼ Hold for down</button></div>
+    <p class="muted">They move only while you hold the button.</p>
+    <details><summary>A probe moves the wrong way?</summary><div class="row" style="margin-top:10px">
+      <button class="plain" data-flip="0">Reverse GPIO18</button><button class="plain" data-flip="1">Reverse GPIO19</button></div></details></section>
+  <section class="card"><h2>Clamp</h2>
+    <div class="row"><button data-clamp="open">Open clamp</button><button data-clamp="close">Clamp the board</button><button id="closed" class="stop" hidden>Closed</button></div></section>
+  <section class="card"><h2>Full show</h2>
+    <div class="row"><button id="show">Run the show</button><button id="off" class="plain">Servos off</button></div>
+    <p class="muted">Left, right, forward, back, then the probes down and up, if you have already moved them with the buttons above.</p></section>
+</div>
+<script src="motion.js?v=1"></script>
+</body>
+</html>
