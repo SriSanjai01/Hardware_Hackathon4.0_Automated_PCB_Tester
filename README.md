@@ -2,7 +2,7 @@
 
 A low-cost flying-probe tester for bare PCBs, based on OpenFPT and built around an ESP32-C6. It has two 5-bar servo arms, two probe-lift servos, an automatic two-jaw board clamp and a laser-cut 3 mm acrylic frame. Test planning is driven by the board's KiCad files.
 
-This repository currently holds the **bench dashboard**. Firmware and mechanical files will be added later.
+This repository holds the **bench dashboard** and the **ESP32-C6 firmware**. Mechanical files will be added later.
 
 ## Dashboard
 
@@ -47,7 +47,25 @@ This opens http://127.0.0.1:8080. Use Chrome or Edge, because the USB link uses 
 
 Lines from the firmware that are not JSON, such as debug prints, are shown in the message log and otherwise ignored.
 
-### Files
+## Firmware
+
+[`firmware/flying_probe/flying_probe.ino`](firmware/flying_probe/flying_probe.ino) is an Arduino sketch. In the Arduino IDE select **ESP32C6 Dev Module**, set **USB CDC On Boot: Enabled**, and install ArduinoJson 7. Only one program can hold the USB port, so close the Serial Monitor before connecting the dashboard.
+
+No servo pin is driven at power-up. `clamp` and `run_test` are refused until the pins, limits and geometry are stored and `calibrated` is set. The ESP32-C6 has 6 LEDC PWM channels, so the two clamp servos use the MCPWM unit.
+
+| Bench message | Use |
+|---|---|
+| `{"msg_type":"config_get"}` | Show the stored settings |
+| `{"msg_type":"config_set","servos":{"lift_a":{"pin":18}}}` | Change only the given settings, and save them |
+| `{"msg_type":"servo_move","servo":"lift_a","us":1500,"attach":true}` | Move one servo. The first move jumps at full speed because hobby servos report no position |
+| `{"msg_type":"servos_off"}` | Stop driving every servo |
+| `{"msg_type":"measure"}` | Read the probes once without moving |
+
+Servo names: `arm_a_l`, `arm_a_r`, `arm_b_l`, `arm_b_r`, `lift_a`, `lift_b`, `clamp_1`, `clamp_2`.
+
+The clamp has no current sensing yet: `firm` means the jaws were driven to their closed position (`"sensed":false`), not that a hold was measured.
+
+### Dashboard files
 
 ```
 dashboard/

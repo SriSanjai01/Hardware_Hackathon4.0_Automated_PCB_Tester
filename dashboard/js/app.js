@@ -122,12 +122,12 @@ function onControllerMessage(msg) {
     $("linkStatus").textContent = `${msg.board || "ESP32-C6"} ready (${msg.fw || "firmware"})`;
     setChip("chipLink", `${(msg.board || "ESP32-C6").replace(" (simulated)", "")}: ready${state.mode === "sim" ? " (sim)" : ""}`, "ok");
   }
-  if (msg.msg_type === "clamp_status") setClampState(msg.state);
+  if (msg.msg_type === "clamp_status") setClampState(msg.state, msg.reason);
 }
 
-function setClampState(s) {
+function setClampState(s, reason) {
   state.clamp = s;
-  const text = { open: "Clamp: open", opening: "Clamp: opening", closing: "Clamp: closing", firm: "Clamp: board held", not_firm: "Clamp: not firm, reseat the board" }[s] || `Clamp: ${s}`;
+  const text = { open: "Clamp: open", opening: "Clamp: opening", closing: "Clamp: closing", firm: "Clamp: board held", not_firm: reason ? `Clamp: ${reason}` : "Clamp: not firm, reseat the board" }[s] || `Clamp: ${s}`;
   setChip("chipClamp", text, s === "firm" ? "ok" : s === "not_firm" ? "warn" : s === "open" ? "" : "warn");
   $("clampText").textContent = text;
   view.setClamp(s);
@@ -233,7 +233,7 @@ async function startRun() {
     $("probeText").textContent = "Probes raised, waiting for the clamp";
     await state.ctl.send({ msg_type: "clamp", action: "close" });
     const cs = await waitFor((m) => m.msg_type === "clamp_status" && (m.state === "firm" || m.state === "not_firm"), 10000, "clamp");
-    if (cs.state !== "firm") throw new Error("Clamp did not get a firm hold: reseat the board and start again");
+    if (cs.state !== "firm") throw new Error(cs.reason ? `Controller refused to clamp: ${cs.reason}` : "Clamp did not get a firm hold: reseat the board and start again");
 
     for (const t of plan.tests) {
       if (state.stopRequested) break;
