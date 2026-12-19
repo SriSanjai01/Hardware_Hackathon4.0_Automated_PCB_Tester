@@ -9,7 +9,12 @@ A low-cost flying-probe tester for bare PCBs, based on OpenFPT and built around 
 **Demo video:** [watch in the browser](https://srisanjai01.github.io/Hardware_Hackathon4.0_Automated_PCB_Tester/Demo_Video/demo_video.mp4) (3 min 36 s)
 
 
-<img src="Project_Photos/04_prototype_with_test_board.jpg" alt="Prototype with a test board in the bed" width="360">
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="Project_Photos/01_prototype_top_view.jpg" alt="Prototype from above" width="100%"><br><sub>Top view: arm servos, probe-lift servos and the acrylic arms</sub></td>
+    <td align="center" width="50%"><img src="Project_Photos/03_prototype_probes_over_board.jpg" alt="Prototype from the front" width="100%"><br><sub>Front view: probe pins over the board, clamp servo below</sub></td>
+  </tr>
+</table>
 
 ## Repository layout
 
@@ -19,7 +24,7 @@ A low-cost flying-probe tester for bare PCBs, based on OpenFPT and built around 
 | [`Firmware/`](Firmware) | ESP32-C6 Arduino sketches. [`pcb_tester`](Firmware/pcb_tester) is the one running on the prototype |
 | [`CAD_Design/`](CAD_Design) | Laser-cutting layout of the acrylic parts (DXF) |
 | [`FirmGen_Deliverables/`](FirmGen_Deliverables) | Exported FirmGen chat, including the prompts and iterations. Download the HTML file and open it in a browser |
-| [`Project_Photos/`](Project_Photos) | Prototype and progress photos |
+| [`Project_Photos/`](Project_Photos) | Prototype and team photos |
 | [`Documentation/`](Documentation) | Project documentation (Word and PDF) |
 | [`Demo_Video/`](Demo_Video) | Project demo video (MP4) |
 | [`motion/`](motion) | Remote control page: each arm and probe separately, the clamp, and a test-point run |
