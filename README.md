@@ -4,7 +4,7 @@ A low-cost flying-probe tester for bare PCBs, based on OpenFPT and built around 
 
 **Live dashboard:** https://srisanjai01.github.io/Hardware_Hackathon4.0_Automated_PCB_Tester/dashboard/ (open in Chrome or Edge; choose **Simulator** to try it without hardware)
 
-**Motion control page:** https://srisanjai01.github.io/Hardware_Hackathon4.0_Automated_PCB_Tester/motion/ (moves the real arms, probes and clamp over USB; needs the ESP32-C6 running `pcb_tester` plugged in, and Chrome or Edge on a computer)
+**Motion control page:** https://srisanjai01.github.io/Hardware_Hackathon4.0_Automated_PCB_Tester/motion/ (laptop remote control: moves each arm and probe separately, over USB; needs the ESP32-C6 running `pcb_tester` plugged in, and Chrome or Edge on a computer)
 
 **Demo video:** [watch in the browser](https://srisanjai01.github.io/Hardware_Hackathon4.0_Automated_PCB_Tester/Demo_Video/demo_video.mp4) (1 min 28 s)
 
@@ -21,7 +21,7 @@ A low-cost flying-probe tester for bare PCBs, based on OpenFPT and built around 
 | [`FirmGen_Deliverables/`](FirmGen_Deliverables) | Exported FirmGen chat, including the prompts and iterations. Download the HTML file and open it in a browser |
 | [`Project_Photos/`](Project_Photos) | Prototype and progress photos |
 | [`Demo_Video/`](Demo_Video) | Project demo video (MP4) |
-| [`motion/`](motion) | Web page with buttons that move the arms, probes and clamp |
+| [`motion/`](motion) | Remote control page: each arm and probe separately, the clamp, and a test-point run |
 | [`dashboard/`](dashboard) | Web dashboard that reads the KiCad file and plans the tests |
 
 ## Status
