@@ -6,6 +6,8 @@ A low-cost flying-probe tester for bare PCBs, based on OpenFPT and built around 
 
 **Motion control page:** https://srisanjai01.github.io/Hardware_Hackathon4.0_Automated_PCB_Tester/motion/ (moves the real arms, probes and clamp over USB; needs the ESP32-C6 running `pcb_tester` plugged in, and Chrome or Edge on a computer)
 
+**Demo video:** [watch in the browser](https://srisanjai01.github.io/Hardware_Hackathon4.0_Automated_PCB_Tester/Demo_Video/demo_video.mp4) (1 min 28 s)
+
 
 <img src="Project_Photos/04_prototype_with_test_board.jpg" alt="Prototype with a test board in the bed" width="360">
 
@@ -18,6 +20,7 @@ A low-cost flying-probe tester for bare PCBs, based on OpenFPT and built around 
 | [`CAD_Design/`](CAD_Design) | Laser-cutting layout of the acrylic parts (DXF) |
 | [`FirmGen_Deliverables/`](FirmGen_Deliverables) | Exported FirmGen chat, including the prompts and iterations. Download the HTML file and open it in a browser |
 | [`Project_Photos/`](Project_Photos) | Prototype and progress photos |
+| [`Demo_Video/`](Demo_Video) | Project demo video (MP4) |
 | [`motion/`](motion) | Web page with buttons that move the arms, probes and clamp |
 | [`dashboard/`](dashboard) | Web dashboard that reads the KiCad file and plans the tests |
 
