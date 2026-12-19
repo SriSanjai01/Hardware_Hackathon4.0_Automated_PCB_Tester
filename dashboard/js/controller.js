@@ -11,6 +11,9 @@
 
 "use strict";
 
+// Text for the on-screen log: never show a Wi-Fi password
+const logText = (msg) => JSON.stringify(msg, (k, v) => (k === "pass" ? "********" : v));
+
 class SerialController extends EventTarget {
   constructor() {
     super();
@@ -65,9 +68,8 @@ class SerialController extends EventTarget {
   }
 
   async send(msg) {
-    const text = JSON.stringify(msg);
-    this.dispatchEvent(new CustomEvent("log", { detail: { dir: "out", text } }));
-    await this.writer.write(text + "\n");
+    this.dispatchEvent(new CustomEvent("log", { detail: { dir: "out", text: logText(msg) } }));
+    await this.writer.write(JSON.stringify(msg) + "\n");
   }
 
   async disconnect() {
@@ -145,7 +147,7 @@ class SimulatedController extends EventTarget {
   }
 
   async send(msg) {
-    this.dispatchEvent(new CustomEvent("log", { detail: { dir: "out", text: JSON.stringify(msg) } }));
+    this.dispatchEvent(new CustomEvent("log", { detail: { dir: "out", text: logText(msg) } }));
     if (msg.msg_type === "stop") { this.stopped = true; this._reply({ msg_type: "stopped" }, 100); return; }
     if (msg.msg_type === "clamp") {
       this.stopped = false;
@@ -175,6 +177,17 @@ class SimulatedController extends EventTarget {
         result: { adc_raw: Math.round((v / 3.3) * 4095), adc_voltage: +v.toFixed(3) },
       }, tRead);
       this._reply({ msg_type: "probe_status", job_id: msg.job_id, state: "raised" }, tRead + 150);
+      return;
+    }
+    if (msg.msg_type === "wifi_set") {
+      this.ssid = msg.ssid;
+      this._reply({ msg_type: "wifi_status", state: "connecting", ssid: msg.ssid }, 50);
+      this._reply({ msg_type: "wifi_status", state: "connected", ssid: msg.ssid, ip: "192.168.1.50", rssi: -52 }, 1500);
+      return;
+    }
+    if (msg.msg_type === "wifi_clear") this.ssid = "";
+    if (msg.msg_type === "wifi_clear" || msg.msg_type === "wifi_get") {
+      this._reply(this.ssid ? { msg_type: "wifi_status", state: "connected", ssid: this.ssid, ip: "192.168.1.50" } : { msg_type: "wifi_status", state: "off", ssid: "" }, 50);
       return;
     }
     if (msg.msg_type === "hello") this._reply({ msg_type: "hello", fw: "openfpt-sim 0.1", board: "ESP32-C6 (simulated)" }, 100);

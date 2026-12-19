@@ -4,7 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>OpenFPT bench</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <!-- Raise ?v= on every file below when any of them changes, so browsers do not mix old and new copies -->
+  <link rel="stylesheet" href="css/style.css?v=3" />
 </head>
 <body>
   <header class="topbar">
@@ -45,7 +46,27 @@
     </div>
 
     <div class="card">
-      <h2>2. Import the PCB</h2>
+      <h2>2. Join Wi-Fi</h2>
+      <label for="wifiSsid">Wi-Fi name (WIFI_SSID)</label>
+      <input id="wifiSsid" type="text" autocomplete="off" spellcheck="false" />
+      <label for="wifiPass">Password (WIFI_PASS)</label>
+      <div class="with-btn">
+        <input id="wifiPass" type="password" autocomplete="off" />
+        <button id="btnWifiShow" class="small ghost" type="button">Show</button>
+      </div>
+      <label>Status</label>
+      <div class="well status-box" id="wifiStatus">Connect the controller to check</div>
+      <div class="btn-row">
+        <button id="btnWifiSend">Send to board over USB</button>
+        <button id="btnWifiForget" class="ghost">Forget</button>
+        <button id="btnSketch" class="linkish">Update an Arduino sketch</button>
+      </div>
+      <input type="file" id="sketchInput" accept=".ino,.h,.cpp" hidden />
+      <p class="note">The board remembers the Wi-Fi after a restart. Only 2.4 GHz networks work. A sketch you update holds the password as plain text, so don't push it to a public repo.</p>
+    </div>
+
+    <div class="card">
+      <h2>3. Import the PCB</h2>
       <div class="well drop" id="drop">
         <strong>Drop a .kicad_pcb file here</strong>
         <span>or the Gerber Edge_Cuts file with its IPC-D-356 netlist.<br />Board size, pads and nets are read from the file.</span>
@@ -58,7 +79,7 @@
     </div>
 
     <div class="card">
-      <h2>3. Board and clamp</h2>
+      <h2>4. Board and clamp</h2>
       <ul class="facts" id="facts">
         <li><span>Board size</span><span>—</span></li>
         <li><span>Diagonal (clamp travel 30–114 mm)</span><span>—</span></li>
@@ -125,10 +146,11 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="js/board.js"></script>
-  <script src="js/testplan.js"></script>
-  <script src="js/controller.js"></script>
-  <script src="js/view.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/board.js?v=3"></script>
+  <script src="js/testplan.js?v=3"></script>
+  <script src="js/controller.js?v=3"></script>
+  <script src="js/view.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
+  <script src="js/wifi.js?v=3"></script>
 </body>
 </html>

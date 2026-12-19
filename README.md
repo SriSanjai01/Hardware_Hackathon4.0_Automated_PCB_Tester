@@ -32,6 +32,21 @@ This opens http://127.0.0.1:8080. Use Chrome or Edge, because the USB link uses 
    5. When an expected connection reads open, the dashboard probes pad A against the nearest pads of other nets. If one of them reads connected, the result is a **wrong link** (with the net named), not a broken track.
 5. **Live view and report.** The board drawing shows the probes moving, the clamp jaws and each pair coloured by result (closed, open, broken track, short, wrong link, testing now). You can export the results as CSV or JSON.
 
+### Wi-Fi
+
+The **Join Wi-Fi** card sets the board's `WIFI_SSID` and `WIFI_PASS` without editing code:
+
+- **Send to board over USB** stores them in the board's flash. The board joins at once, and again after every restart. This needs `flying_probe` 0.2 or later, or another sketch that uses [`wifi_setup.h`](firmware/flying_probe/wifi_setup.h).
+- **Update an Arduino sketch** replaces the `WIFI_SSID` and `WIFI_PASS` values in a sketch you pick. Upload it afterwards, and don't commit it: the password is in the file as plain text.
+
+Tests still run over USB. Wi-Fi is not used to control the machine yet.
+
+| Message | Use |
+|---|---|
+| `{"msg_type":"wifi_set","ssid":"…","pass":"…"}` | Save and join |
+| `{"msg_type":"wifi_get"}` / `{"msg_type":"wifi_clear"}` | Report / forget |
+| `{"msg_type":"wifi_status","state":"off"\|"connecting"\|"connected"\|"failed","ssid":"…","ip":"…","reason":"…"}` | Reply; never includes the password |
+
 ### USB protocol (newline-delimited JSON, 115200 baud)
 
 | Direction | Message |
@@ -75,6 +90,7 @@ dashboard/
   js/testplan.js        continuity/isolation pair generation, board → machine coordinates
   js/controller.js      Web Serial link to the ESP32-C6, plus the simulator
   js/view.js            SVG board drawing (pads, pairs, probes, clamp)
+  js/wifi.js            Wi-Fi card and Arduino sketch updater
   js/app.js             setup, test run state machine, results, export
   samples/bridge_board.kicad_pcb   52.1 × 30.1 mm demo board with TP1–TP16
   serve.py              local server

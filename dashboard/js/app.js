@@ -91,9 +91,13 @@ async function connect() {
     ctl.addEventListener("message", (e) => onControllerMessage(e.detail));
     ctl.addEventListener("disconnect", () => { toast("Controller disconnected"); disconnect(); });
     $("linkStatus").textContent = "Connecting…";
+    state.gotHello = false;
     const label = await ctl.connect(parseInt($("baud").value, 10));
     state.ctl = ctl;
-    $("linkStatus").textContent = `${label}: waiting for hello`;
+    if (!state.gotHello) $("linkStatus").textContent = `${label}: waiting for the board to answer`;
+    setTimeout(() => {
+      if (state.ctl === ctl && !state.gotHello) $("linkStatus").textContent = "USB is connected, but the program on the board does not answer. Upload the flying_probe firmware, then connect again";
+    }, 4000);
     setChip("chipLink", state.mode === "usb" ? "ESP32-C6: port open" : "Simulator: connected", "warn");
     $("btnConnect").hidden = true;
     $("btnDisconnect").hidden = false;
@@ -112,13 +116,17 @@ async function disconnect() {
   state.ctl = null;
   $("linkStatus").textContent = "Not connected";
   setChip("chipLink", "Controller: not connected");
+  WifiCard.reset();
   $("btnConnect").hidden = false;
   $("btnDisconnect").hidden = true;
   refreshRunButton();
 }
 
 function onControllerMessage(msg) {
+  WifiCard.onMessage(msg);
   if (msg.msg_type === "hello") {
+    state.gotHello = true;
+    state.ctl?.send({ msg_type: "wifi_get" });
     $("linkStatus").textContent = `${msg.board || "ESP32-C6"} ready (${msg.fw || "firmware"})`;
     setChip("chipLink", `${(msg.board || "ESP32-C6").replace(" (simulated)", "")}: ready${state.mode === "sim" ? " (sim)" : ""}`, "ok");
   }

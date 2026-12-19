@@ -14,8 +14,9 @@
 #include <Preferences.h>
 #include <driver/gpio.h>
 #include <driver/mcpwm_prelude.h>
+#include "wifi_setup.h"
 
-static const char *FW_VERSION = "fpt-fw 0.1";
+static const char *FW_VERSION = "fpt-fw 0.2";
 
 // ---------- configuration ----------
 
@@ -609,6 +610,7 @@ void dispatch(const String &line) {
   else if (t == "measure") handleMeasure(m);
   else if (t == "config_get") handleConfigGet();
   else if (t == "config_set") handleConfigSet(m);
+  else if (t.startsWith("wifi_")) wifiSetupHandle(m);
   else sendError(t, "unknown msg_type");
 }
 
@@ -618,6 +620,7 @@ void setup() {
   analogReadResolution(12);
   analogSetAttenuation(ADC_11db);  // the 12 dB setting: reads up to about 3.3 V
   loadConfig();
+  wifiSetupBegin();
 }
 
 void loop() {
@@ -629,5 +632,6 @@ void loop() {
     queueLen--;
     dispatch(line);
   }
+  wifiSetupLoop();
   delay(1);
 }

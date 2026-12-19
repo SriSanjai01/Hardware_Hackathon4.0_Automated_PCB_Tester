@@ -15,8 +15,17 @@ import webbrowser
 ROOT = pathlib.Path(__file__).resolve().parent
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
 
-Handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
-Handler.extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".kicad_pcb": "text/plain"}
+
+
+class DashboardHandler(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".kicad_pcb": "text/plain"}
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-cache")  # always use the latest files
+        super().end_headers()
+
+
+Handler = functools.partial(DashboardHandler, directory=str(ROOT))
 
 if __name__ == "__main__":
     url = f"http://127.0.0.1:{PORT}/"
